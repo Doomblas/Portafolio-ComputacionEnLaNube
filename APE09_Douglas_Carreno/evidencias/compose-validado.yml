@@ -1,0 +1,66 @@
+name: ape09
+services:
+  app:
+    build:
+      context: /workspace/scratch/858b23064eb6/APE09_Douglas_Carreno
+      dockerfile: Dockerfile
+      target: runtime
+    cap_drop:
+      - ALL
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+    environment:
+      PORT: "8080"
+      REDIS_ADDR: db:6379
+    healthcheck:
+      test:
+        - CMD
+        - /app
+        - health
+      timeout: 5s
+      interval: 3s
+      retries: 10
+    image: ape09-inventario:multi
+    networks:
+      servicio: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8080
+        published: "8080"
+        protocol: tcp
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+  db:
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      timeout: 2s
+      interval: 3s
+      retries: 10
+    image: redis:7.4.7-alpine@sha256:02f2cc4882f8bf87c79a220ac958f58c700bdec0dfb9b9ea61b62fb0e8f1bfcf
+    networks:
+      servicio: null
+    volumes:
+      - type: volume
+        source: datos-redis
+        target: /data
+        volume: {}
+networks:
+  servicio:
+    name: ape09_servicio
+    driver: bridge
+volumes:
+  datos-redis:
+    name: ape09_datos-redis

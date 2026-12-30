@@ -1,0 +1,133 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: APE10 alternativa si la VPC/EC2/RDS del Learner Lab ya no existe; recursos facturables.
+Parameters:
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+  AllowedSshCidr:
+    Type: String
+    Description: IP pública administrativa, con prefijo /32.
+    AllowedPattern: '([0-9]{1,3}\.){3}[0-9]{1,3}/32'
+  AllowedHttpCidr:
+    Type: String
+    Description: CIDR de los evaluadores; 0.0.0.0/0 solo para demo sin datos sensibles.
+    AllowedPattern: '([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}'
+  DbMasterPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+    MaxLength: 41
+  Ami:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+Resources:
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties: {CidrBlock: 10.10.0.0/16, EnableDnsSupport: true, EnableDnsHostnames: true}
+  IGW:
+    Type: AWS::EC2::InternetGateway
+  AttachIGW:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref VPC, InternetGatewayId: !Ref IGW}
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.10.0.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: true
+  PrivateA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.10.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+  PrivateB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.10.2.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref VPC}
+  PublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: AttachIGW
+    Properties: {RouteTableId: !Ref PublicRouteTable, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref IGW}
+  PublicAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnet, RouteTableId: !Ref PublicRouteTable}
+  PrivateRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref VPC}
+  PrivateAssocA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateA, RouteTableId: !Ref PrivateRouteTable}
+  PrivateAssocB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateB, RouteTableId: !Ref PrivateRouteTable}
+  AppSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTP demo y acceso SSH limitado
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: !Ref AllowedHttpCidr}
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: !Ref AllowedSshCidr}
+  DbSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: MySQL solo desde SG de aplicacion
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 3306, ToPort: 3306, SourceSecurityGroupId: !Ref AppSG}
+  DBSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Dos subredes privadas en distintas AZ
+      SubnetIds: [!Ref PrivateA, !Ref PrivateB]
+  DB:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: mysql
+      DBInstanceClass: db.t3.micro
+      DBName: inventario
+      MasterUsername: labadmin
+      MasterUserPassword: !Ref DbMasterPassword
+      AllocatedStorage: '20'
+      StorageType: gp3
+      StorageEncrypted: true
+      MultiAZ: false
+      PubliclyAccessible: false
+      Port: 3306
+      DBSubnetGroupName: !Ref DBSubnetGroup
+      VPCSecurityGroups: [!Ref DbSG]
+      BackupRetentionPeriod: 1
+      DeletionProtection: false
+  EC2:
+    Type: AWS::EC2::Instance
+    DependsOn: PublicRoute
+    Properties:
+      InstanceType: t3.micro
+      ImageId: !Ref Ami
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref AppSG]
+      MetadataOptions: {HttpTokens: required, HttpEndpoint: enabled}
+      CreditSpecification: {CPUCredits: standard}
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: 10, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          set -eux
+          dnf install -y docker git
+          systemctl enable --now docker
+Outputs:
+  InstanceId: {Value: !Ref EC2}
+  DatabaseId: {Value: !Ref DB}
+  DatabaseEndpoint: {Value: !GetAtt DB.Endpoint.Address}
+  PublicURL: {Value: !Sub 'http://${EC2.PublicIp}'}

@@ -1,0 +1,23 @@
+{
+  "method": "OCI layouts assembled from verified official base layers and locally compiled static binary; not docker build/image inspect",
+  "platform": "linux/amd64",
+  "go": "go version go1.24.11 linux/amd64",
+  "base_manifest": "sha256:1a97fbadb2eb46ba8e4bce6b08f45bc24ef0180d1f3b3192886a080c8268ba71",
+  "binary_bytes": 6545592,
+  "binary_sha256": "sha256:3070ad4b407515cc1e85efde9afc6d814e2cd34590e3332601d8ee186dac22ed",
+  "single": {
+    "manifest": "sha256:ff830362a7dd76ae4e2a8d76cdbf6d1a5d0609a6608f4272448cc9beb918ca86",
+    "layers": 7,
+    "compressed_layer_bytes": 86010131,
+    "uncompressed_tar_bytes": 280993280
+  },
+  "multi": {
+    "manifest": "sha256:8f59ebd5afa334859b28d900d3fbc217a07f1db1da2ff5073cf39787a8d7908a",
+    "layers": 1,
+    "compressed_layer_bytes": 2727720,
+    "uncompressed_tar_bytes": 6553600
+  },
+  "reduction_compressed_layer_bytes_pct": 96.83,
+  "reduction_uncompressed_tar_bytes_pct": 97.67,
+  "source_sha256": "sha256:3266ed1c5244f7a8f25b650f9b281f9ad277de0ed09c186e367f60449fd4e16a"
+}

@@ -1,0 +1,10 @@
+$ docker --version
+Docker version 28.5.2, build ecc6942
+$ docker compose version
+Docker Compose version v2.40.3
+$ dockerd (namespace de usuario; almacenamiento vfs)
+time="2026-12-30T15:03:54.294753702-05:00" level=info msg="Starting up"
+time="2026-12-30T15:03:54.301059781-05:00" level=warning msg="could not change group /tmp/ape9-docker/docker.sock to docker: group docker not found"
+failed to load listeners: can't create unix socket /tmp/ape9-docker/docker.sock: listen unix /tmp/ape9-docker/docker.sock: socket: operation not permitted
+$ docker compose config
+Configuración válida (código 0)

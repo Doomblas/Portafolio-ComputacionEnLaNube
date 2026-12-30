@@ -1,0 +1,16 @@
+Go version:
+go version go1.24.11 linux/amd64
+/tmp/ape10-tools/app: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, BuildID[sha1]=d3289d5eb44d9dc23a1c258e12b012e2a56063b5, stripped
+07334a9b5a80170600d28991ba9983e956944d72b88db05db1ab06a4d7334b53  /tmp/ape10-tools/app
+90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b  certs/global-bundle.pem
+go vet: OK
+bash -n: OK
+Python: OK
+Docker Compose v2.40.3 config (contraseñas de prueba, no reales):
+docker compose config: OK
+cfn-lint (us-east-1):
+W1011 Use dynamic references over parameters for secrets
+infra/alternativa-cloudformation.yml:98:7
+
+cfn-lint exit=4 (warning W1011: preferir secretos dinámicos)
+No AWS CLI ni Docker Engine instalado/activo; no ejecución AWS ni Docker build.

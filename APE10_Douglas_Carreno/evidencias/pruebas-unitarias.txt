@@ -1,0 +1,17 @@
+=== RUN   TestInvalidInputs
+2026/12/30 15:40:55 POST /api/items
+2026/12/30 15:40:55 POST /api/items
+2026/12/30 15:40:55 POST /api/items
+2026/12/30 15:40:55 POST /api/items
+2026/12/30 15:40:55 POST /api/items
+2026/12/30 15:40:55 POST /api/items
+2026/12/30 15:40:55 GET /api/items/invalid id
+2026/12/30 15:40:55 GET /
+--- PASS: TestInvalidInputs (0.00s)
+=== RUN   TestMissingDBCredentials
+--- PASS: TestMissingDBCredentials (0.00s)
+=== RUN   TestHTTPMethod
+2026/12/30 15:40:55 DELETE /api/items
+--- PASS: TestHTTPMethod (0.00s)
+PASS
+ok  	ape10/inventario	0.006s

@@ -1,0 +1,7 @@
+go version go1.24.11 linux/amd64
+/tmp/ape9-oci/app: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, BuildID[sha1]=cd76649079e8255a4c8fc66db1c624d4d76f0e27, stripped
+3070ad4b407515cc1e85efde9afc6d814e2cd34590e3332601d8ee186dac22ed  /tmp/ape9-tools/app
+3070ad4b407515cc1e85efde9afc6d814e2cd34590e3332601d8ee186dac22ed  /tmp/ape9-oci/app
+go vet: OK
+bash -n: OK
+docker compose config: OK

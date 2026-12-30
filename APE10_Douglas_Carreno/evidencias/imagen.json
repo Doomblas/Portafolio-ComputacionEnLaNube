@@ -1,0 +1,12 @@
+{
+  "method": "Archivo de imagen ensamblado desde binario Go est\u00e1tico, verificado por SHA-256; Docker Engine load/build no ejecutado",
+  "platform": "linux/amd64",
+  "tag": "ape10-inventario:local",
+  "binary_bytes": 7143608,
+  "binary_sha256": "07334a9b5a80170600d28991ba9983e956944d72b88db05db1ab06a4d7334b53",
+  "layer_tar_bytes": 7147520,
+  "image_config_digest": "sha256:1d3fd43893f998a49522f29ab1ab3b71cd24d1c42d837174241ee397007036a2",
+  "layer_diff_id": "sha256:c48b462e04e371fb230b0f8d546ad334c71242990c54d296766bdeda3c685824",
+  "archive_bytes": 2990240,
+  "archive_sha256": "8f3552271d1aae24ef4faa2667d7378ce2d2c37322bd282d193612d81d86ad62"
+}

@@ -1,0 +1,44 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: ape09-inventario:multi
+    environment:
+      PORT: "8080"
+      REDIS_ADDR: db:6379
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - servicio
+    healthcheck:
+      test: ["CMD", "/app", "health"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  db:
+    image: redis:7.4.7-alpine@sha256:02f2cc4882f8bf87c79a220ac958f58c700bdec0dfb9b9ea61b62fb0e8f1bfcf
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+    volumes:
+      - datos-redis:/data
+    networks:
+      - servicio
+networks:
+  servicio:
+    driver: bridge
+volumes:
+  datos-redis:

@@ -1,0 +1,10 @@
+recurso,cantidad,tarifa_USD,unidad,subtotal_USD
+EC2 t3.micro Linux,730,0.0104,hora,7.59
+EBS gp3,10,0.08,GB-mes,0.80
+RDS MySQL db.t3.micro Single-AZ,730,0.017,hora,12.41
+RDS gp3,20,0.115,GB-mes,2.30
+IPv4 publica EC2,730,0.005,hora,3.65
+NAT Gateway zonal,730,0.045,hora,32.85
+IPv4 publica NAT,730,0.005,hora,3.65
+Datos procesados NAT,0,0.045,GB,0.00
+TOTAL,,,,63.25

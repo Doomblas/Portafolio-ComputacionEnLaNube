@@ -1,0 +1,5 @@
+.env
+/app
+*.tar
+*.log
+/resultados-docker/

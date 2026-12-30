@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+/app
+__pycache__/
+*.pyc
+evidencias/aws/
+resultados-docker/
+*.pem.key
+
+artefactos/

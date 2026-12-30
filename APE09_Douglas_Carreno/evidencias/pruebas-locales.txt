@@ -1,0 +1,68 @@
+Could not connect to Redis at 127.0.0.1:55299: Connection refused
+Redis server v=7.4.7 sha=00000000:1 malloc=libc bits=64 build=43b1513cf2de264b
+OK GET /health: (200, {'db': 'redis', 'status': 'ok'})
+OK POST /api/items: (201, {'id': 'lab-001', 'nombre': 'Teclado', 'cantidad': 12})
+OK GET /api/items/lab-001: (200, {'id': 'lab-001', 'nombre': 'Teclado', 'cantidad': 12})
+OK POST duplicado: 409
+OK POST inválido: 400
+OK GET inexistente: 404
+OK redis-cli GET: {'id': 'lab-001', 'nombre': 'Teclado', 'cantidad': 12}
+OK comando app health: HTTP 200: API y conexión Redis correctas
+OK GET /health con DB detenida: 503
+Could not connect to Redis at 127.0.0.1:55299: Connection refused
+OK GET persistente después de reiniciar ambos procesos: (200, {'id': 'lab-001', 'nombre': 'Teclado', 'cantidad': 12})
+OK AOF habilitado: yes
+Archivos persistentes: appendonly.aof.1.base.rdb, appendonly.aof.1.incr.aof, appendonly.aof.manifest
+
+--- LOG APP ---
+2026/12/30 15:07:47 API de inventario en :52639; Redis: 127.0.0.1:55299
+2026/12/30 15:07:47 GET /health
+2026/12/30 15:07:47 GET /health
+2026/12/30 15:07:47 POST /api/items
+2026/12/30 15:07:47 GET /api/items/lab-001
+2026/12/30 15:07:47 POST /api/items
+2026/12/30 15:07:47 POST /api/items
+2026/12/30 15:07:47 GET /api/items/no-existe
+2026/12/30 15:07:47 GET /health
+2026/12/30 15:07:47 GET /health
+2026/12/30 15:07:48 API de inventario en :52639; Redis: 127.0.0.1:55299
+2026/12/30 15:07:48 GET /health
+2026/12/30 15:07:48 GET /api/items/lab-001
+
+--- LOG REDIS ---
+9:C 30 Dec 2026 15:07:47.695 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+9:C 30 Dec 2026 15:07:47.695 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+9:C 30 Dec 2026 15:07:47.695 * Redis version=7.4.7, bits=64, commit=00000000, modified=1, pid=9, just started
+9:C 30 Dec 2026 15:07:47.695 * Configuration loaded
+9:M 30 Dec 2026 15:07:47.697 * monotonic clock: POSIX clock_gettime
+9:M 30 Dec 2026 15:07:47.700 * Running mode=standalone, port=55299.
+9:M 30 Dec 2026 15:07:47.700 * Server initialized
+9:M 30 Dec 2026 15:07:47.700 * Creating AOF base file appendonly.aof.1.base.rdb on server start
+9:M 30 Dec 2026 15:07:47.700 * Creating AOF incr file appendonly.aof.1.incr.aof on server start
+9:M 30 Dec 2026 15:07:47.700 * Ready to accept connections tcp
+9:signal-handler (1798661267) Received SIGTERM scheduling shutdown...
+9:M 30 Dec 2026 15:07:47.902 * User requested shutdown...
+9:M 30 Dec 2026 15:07:47.902 * Calling fsync() on the AOF file.
+9:M 30 Dec 2026 15:07:47.902 # Redis is now ready to exit, bye bye...
+26:C 30 Dec 2026 15:07:47.935 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+26:C 30 Dec 2026 15:07:47.935 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+26:C 30 Dec 2026 15:07:47.935 * Redis version=7.4.7, bits=64, commit=00000000, modified=1, pid=26, just started
+26:C 30 Dec 2026 15:07:47.935 * Configuration loaded
+26:M 30 Dec 2026 15:07:47.936 * monotonic clock: POSIX clock_gettime
+26:M 30 Dec 2026 15:07:47.937 * Running mode=standalone, port=55299.
+26:M 30 Dec 2026 15:07:47.938 * Server initialized
+26:M 30 Dec 2026 15:07:47.938 * Reading RDB base file on AOF loading...
+26:M 30 Dec 2026 15:07:47.938 * Loading RDB produced by version 7.4.7
+26:M 30 Dec 2026 15:07:47.938 * RDB age 0 seconds
+26:M 30 Dec 2026 15:07:47.938 * RDB memory usage when created 0.93 Mb
+26:M 30 Dec 2026 15:07:47.938 * RDB is base AOF
+26:M 30 Dec 2026 15:07:47.938 * Done loading RDB, keys loaded: 0, keys expired: 0.
+26:M 30 Dec 2026 15:07:47.938 * DB loaded from base file appendonly.aof.1.base.rdb: 0.000 seconds
+26:M 30 Dec 2026 15:07:47.938 * DB loaded from incr file appendonly.aof.1.incr.aof: 0.000 seconds
+26:M 30 Dec 2026 15:07:47.938 * DB loaded from append only file: 0.000 seconds
+26:M 30 Dec 2026 15:07:47.938 * Opening AOF incr file appendonly.aof.1.incr.aof on server start
+26:M 30 Dec 2026 15:07:47.938 * Ready to accept connections tcp
+26:signal-handler (1798661268) Received SIGTERM scheduling shutdown...
+26:M 30 Dec 2026 15:07:48.241 * User requested shutdown...
+26:M 30 Dec 2026 15:07:48.241 * Calling fsync() on the AOF file.
+26:M 30 Dec 2026 15:07:48.241 # Redis is now ready to exit, bye bye...

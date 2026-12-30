@@ -1,0 +1,40 @@
+# Entorno exclusivamente local de desarrollo y pruebas; AWS usa RDS externo.
+services:
+  app:
+    build: .
+    image: ape10-inventario:local
+    environment:
+      PORT: "8080"
+      DB_ADDR: db:3306
+      DB_NAME: inventario
+      DB_USER: ape10
+      DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD}
+      DB_TLS: disabled
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [servicio]
+  db:
+    image: mysql:8.4.7
+    environment:
+      MYSQL_DATABASE: inventario
+      MYSQL_USER: ape10
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    volumes: [datos:/var/lib/mysql]
+    networks: [servicio]
+networks:
+  servicio:
+    driver: bridge
+volumes:
+  datos:
